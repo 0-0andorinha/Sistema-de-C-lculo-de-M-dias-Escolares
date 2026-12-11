@@ -1,0 +1,197 @@
+
+#include <stdio.h>
+#include <string.h>
+
+#define MAX_ALUNOS 50
+#define QTD_NOTAS 3
+
+char alunos[MAX_ALUNOS][50];
+float notas[MAX_ALUNOS][QTD_NOTAS];
+
+int totalAlunos = 0;
+
+// Cadastro de alunos
+void cadastrarAluno() {
+    if (totalAlunos >= MAX_ALUNOS) {
+        printf("\nLimite de alunos atingido!\n");
+        return;
+    }
+
+    printf("\nDigite o nome do aluno: ");
+    scanf(" %49[^\n]", alunos[totalAlunos]);
+
+    totalAlunos++;
+
+    printf("\nAluno cadastrado com sucesso!\n");
+}
+
+// Localizar aluno
+int localizarAluno(char nome[]) {
+    for (int i = 0; i < totalAlunos; i++) {
+        if (strcmp(alunos[i], nome) == 0) {
+            return i;
+        }
+    }
+
+    return -1;
+}
+
+// Lançamento das notas
+void lancarNotas() {
+    char nome[50];
+
+    printf("\nDigite o nome do aluno: ");
+    scanf(" %49[^\n]", nome);
+
+    int posicao = localizarAluno(nome);
+
+    if (posicao == -1) {
+        printf("\nAluno nao encontrado!\n");
+        return;
+    }
+
+    for (int i = 0; i < QTD_NOTAS; i++) {
+        do {
+            printf("Digite a %d nota (0 a 10): ", i + 1);
+            scanf("%f", &notas[posicao][i]);
+
+            if (notas[posicao][i] < 0 ||
+                notas[posicao][i] > 10) {
+                printf("Nota invalida! Digite novamente.\n");
+            }
+
+        } while (notas[posicao][i] < 0 ||
+                 notas[posicao][i] > 10);
+    }
+
+    printf("\nNotas lancadas com sucesso!\n");
+}
+
+// Alteração das notas
+void alterarNotas() {
+    char nome[50];
+
+    printf("\nDigite o nome do aluno: ");
+    scanf(" %49[^\n]", nome);
+
+    int posicao = localizarAluno(nome);
+
+    if (posicao == -1) {
+        printf("\nAluno nao encontrado!\n");
+        return;
+    }
+
+    printf("\nNotas atuais:\n");
+
+    for (int i = 0; i < QTD_NOTAS; i++) {
+        printf("Nota %d: %.2f\n", i + 1,
+               notas[posicao][i]);
+    }
+
+    int numero;
+
+    printf("\nQual nota deseja alterar (1 a 3)? ");
+    scanf("%d", &numero);
+
+    if (numero < 1 || numero > 3) {
+        printf("\nNumero de nota invalido!\n");
+        return;
+    }
+
+    float novaNota;
+
+    do {
+        printf("Digite a nova nota (0 a 10): ");
+        scanf("%f", &novaNota);
+
+        if (novaNota < 0 || novaNota > 10) {
+            printf("Nota invalida! Tente novamente.\n");
+        }
+
+    } while (novaNota < 0 || novaNota > 10);
+
+    notas[posicao][numero - 1] = novaNota;
+
+    printf("\nNota alterada com sucesso!\n");
+}
+
+// Consultar notas
+void consultarNotas() {
+    char nome[50];
+
+    printf("\nDigite o nome do aluno: ");
+    scanf(" %49[^\n]", nome);
+
+    int posicao = localizarAluno(nome);
+
+    if (posicao == -1) {
+        printf("\nAluno nao encontrado!\n");
+        return;
+    }
+
+    float soma = 0;
+
+    printf("\nAluno: %s\n", alunos[posicao]);
+
+    for (int i = 0; i < QTD_NOTAS; i++) {
+        printf("Nota %d: %.2f\n", i + 1,
+               notas[posicao][i]);
+
+        soma += notas[posicao][i];
+    }
+
+    float media = soma / QTD_NOTAS;
+
+    printf("\nMedia final: %.2f\n", media);
+
+    if (media >= 7) {
+        printf("Situacao: Aprovado!\n");
+    } else {
+        printf("Situacao: Reprovado!\n");
+    }
+}
+
+// Menu principal
+int main() {
+    int opcao;
+
+    do {
+        printf("\n===== SISTEMA DE MEDIAS ESCOLARES =====\n");
+        printf("1 - Cadastrar aluno\n");
+        printf("2 - Lancar notas\n");
+        printf("3 - Alterar notas\n");
+        printf("4 - Consultar notas e media\n");
+        printf("0 - Sair\n");
+
+        printf("\nEscolha uma opcao: ");
+        scanf("%d", &opcao);
+
+        switch (opcao) {
+            case 1:
+                cadastrarAluno();
+                break;
+
+            case 2:
+                lancarNotas();
+                break;
+
+            case 3:
+                alterarNotas();
+                break;
+
+            case 4:
+                consultarNotas();
+                break;
+
+            case 0:
+                printf("\nEncerrando o sistema...\n");
+                break;
+
+            default:
+                printf("\nOpcao invalida!\n");
+        }
+
+    } while (opcao != 0);
+
+    return 0;
+}
